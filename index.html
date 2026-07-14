@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Açotel - Rastreio de Entrega</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); width: 100%; max-width: 420px; text-align: center; border-top: 5px solid #0b3c5d; }
+        .logo { font-size: 28px; font-weight: bold; color: #0b3c5d; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        .logo span { color: #328cc1; }
+        h2 { color: #1d2731; margin-top: 0; margin-bottom: 20px; font-size: 20px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #505050; border-radius: 4px; box-sizing: border-box; font-size: 16px; outline: none; }
+        input:focus { border-color: #0b3c5d; }
+        button { width: 100%; background-color: #0b3c5d; color: white; border: none; padding: 12px; border-radius: 4px; font-size: 16px; cursor: pointer; font-weight: bold; transition: background 0.3s; }
+        button:hover { background-color: #328cc1; }
+        
+        .resultado { margin-top: 20px; padding: 15px; border-radius: 4px; display: none; text-align: left; border-left: 5px solid; }
+        
+        .status-padrao { background-color: #e3f2fd; color: #0d47a1; border-color: #1565c0; }
+        .status-producao { background-color: #fffde7; color: #f57f17; border-color: #f57f17; }
+        .status-entregue { background-color: #e8f5e9; color: #2e7d32; border-color: #2e7d32; }
+        .status-cancelado { background-color: #ffebee; color: #c62828; border-color: #c62828; }
+        .status-erro { background-color: #fff3e0; color: #ef6c00; border-color: #ef6c00; }
+
+        .status-badge { font-weight: bold; text-transform: uppercase; color: #ffffff; padding: 4px 8px; border-radius: 3px; font-size: 13px; display: inline-block; margin-top: 5px; }
+        .bg-padrao { background-color: #1d2731; }
+        .bg-producao { background-color: #f57f17; }
+        .bg-entregue { background-color: #2e7d32; }
+        .bg-cancelado { background-color: #c62828; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="logo">Aço<span>tel</span></div>
+    <h2>Rastreamento de Carga</h2>
+    <p style="color: #666; font-size: 14px;">Insira o código de rastreio enviado pela nossa equipe comercial.</p>
+   
+    <input type="text" id="codigoRastreio" placeholder="Ex: PDD1111">
+    <button onclick="verificarStatus()">Rastrear Carga</button>
+
+    <div id="resultadoBox" class="resultado"></div>
+</div>
+
+<script>
+    
+    const pedidos = {
+        "PDD1020": { produto: "Vigas I de 6 polegadas", status: "Carga em Trânsito", badgeClass: "bg-padrao", boxClass: "status-padrao", aviso: "O caminhão já saiu do pátio logístico. Previsão de descarga no local hoje na parte da tarde." },
+        "PDD3040": { produto: "Chapas de Aço Galvanizado 0.43mm", status: "Pronto para Retirada", badgeClass: "bg-padrao", boxClass: "status-padrao", aviso: "Material devidamente amarrado e paletizado. Pronto para coleta na nossa matriz." },
+        "PDD5060": { produto: "Bobinas de Aço Carbono Finas a Quente", status: "Em Produção / Corte", badgeClass: "bg-producao", boxClass: "status-producao", aviso: "O material está na linha de corte transversal. Previsão de liberação e carregamento em até 48 horas." },
+        "PDD7080": { produto: "Tubos Industriais Quadrados", status: "Entregue", badgeClass: "bg-entregue", boxClass: "status-entregue", aviso: "Carga entregue e canhoto assinado. Obrigado pela parceria!" },
+        "PDD9010": { produto: "Telas Soldadas para Concreto", status: "Cancelado", badgeClass: "bg-cancelado", boxClass: "status-cancelado", aviso: "Pedido cancelado a pedido do cliente ou por inconsistência cadastral. Entre em contato com seu consultor." }
+    };
+
+    function verificarStatus() {
+        const codigo = document.getElementById("codigoRastreio").value.trim().toUpperCase();
+        const box = document.getElementById("resultadoBox");
+       
+        if (pedidos[codigo]) {
+            const pedido = pedidos[codigo];
+            box.className = `resultado ${pedido.boxClass}`;
+            box.innerHTML = `
+                <p><strong>Material:</strong> <span>${pedido.produto}</span></p>
+                <p style="margin-top: 10px;"><strong>Status:</strong> <span class="status-badge ${pedido.badgeClass}">${pedido.status}</span></p>
+                <p style="font-size: 13px; margin-top: 15px; color: #333; line-height: 1.4;">${pedido.aviso}</p>
+            `;
+            box.style.display = "block";
+        } else {
+            box.className = "resultado status-erro";
+            box.innerHTML = "<strong>Carga não localizada.</strong> Verifique o código digitado ou entre em contato com seu consultor de vendas.";
+            box.style.display = "block";
+        }
+    }
+</script>
+
+</body>
+</html>
